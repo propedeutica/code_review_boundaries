@@ -9,6 +9,7 @@ defmodule BoundaryVisualizer.Review.Ingestion.ValidatorTest do
         "repository" => "owner/repo",
         "components" => []
       }
+
       assert :ok = Validator.validate_boundaries(payload)
     end
   end
@@ -19,6 +20,7 @@ defmodule BoundaryVisualizer.Review.Ingestion.ValidatorTest do
         "version" => "1.0.0",
         "entries" => []
       }
+
       assert :ok = Validator.validate_cves(payload)
     end
   end
@@ -30,6 +32,7 @@ defmodule BoundaryVisualizer.Review.Ingestion.ValidatorTest do
         "run_id" => "123",
         "results" => []
       }
+
       assert :ok = Validator.validate_run(payload)
     end
   end
