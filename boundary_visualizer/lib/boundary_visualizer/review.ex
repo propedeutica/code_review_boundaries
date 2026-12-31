@@ -389,4 +389,35 @@ defmodule BoundaryVisualizer.Review do
   def change_test_run(%TestRun{} = test_run, attrs \\ %{}) do
     TestRun.changeset(test_run, attrs)
   end
+
+  @doc """
+  Upserts a repository by owner and name.
+  """
+  def upsert_repository(attrs) do
+    %Repository{}
+    |> Repository.changeset(attrs)
+    |> Repo.insert(
+      on_conflict: :replace_all,
+      conflict_target: [:owner, :name]
+    )
+  end
+
+  @doc """
+  Gets a repository by owner and name.
+  """
+  def get_repository_by_name(owner, name) do
+    Repo.get_by(Repository, owner: owner, name: name)
+  end
+
+  @doc """
+  Upserts a pull request.
+  """
+  def upsert_pull_request(attrs) do
+    %PullRequest{}
+    |> PullRequest.changeset(attrs)
+    |> Repo.insert(
+      on_conflict: :replace_all,
+      conflict_target: [:repository_id, :number]
+    )
+  end
 end

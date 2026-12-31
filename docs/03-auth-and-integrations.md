@@ -9,12 +9,14 @@
   - All LiveViews wrapped in `live_session :authenticated, on_mount: [{BoundaryVisualizerWeb.AuthHooks, :ensure_authenticated}]`
 - Scopes: `read:user user:email read:org repo`
 - Org check: If `GITHUB_ALLOWED_ORG` is set, verify membership via `GET /user/memberships/orgs/{org}` before creating the session.
+- **Note on Tokens**: Interactive users log in via Ueberauth to verify identity. However, background synchronization and multi-repo fetching use a configured Server PAT or GitHub App Token (`GITHUB_TOKEN` in the environment) to avoid depending on user sessions.
 
 ---
 
 ## `GitHubClient` (`Req`, header `X-GitHub-Api-Version: 2026-03-10`)
 
-### 1. Day-to-Day Pull Request Operations
+### 1. Day-to-Day Pull Request Operations & Sync
+- Multi-repo Support: SVMM and other large projects use multiple repositories. The server must be capable of tracking an entire organization or a configured subset (e.g., via `TRACKED_REPOS` env var or DB config). Background syncs will iterate over these repositories.
 - `get_pull_request(owner, repo, number)`
   - Returns `created_at` (opened_at), `updated_at`, `state`, `draft`, `title`, `user`, `requested_reviewers`, `assignees`, `head.sha`, `base.ref`.
 - `list_pull_request_reviews(owner, repo, number)`

@@ -38,6 +38,11 @@ defmodule BoundaryVisualizer.Accounts do
   def get_user!(id), do: Repo.get!(User, id)
 
   @doc """
+  Gets a single user. Returns nil if not found.
+  """
+  def get_user(id), do: Repo.get(User, id)
+
+  @doc """
   Creates a user.
 
   ## Examples
@@ -100,5 +105,12 @@ defmodule BoundaryVisualizer.Accounts do
   """
   def change_user(%User{} = user, attrs \\ %{}) do
     User.changeset(user, attrs)
+  end
+
+  @doc """
+  Gets a single user by github_id.
+  """
+  def get_user_by_github_id(github_id) do
+    Repo.get_by(User, github_id: github_id)
   end
 end

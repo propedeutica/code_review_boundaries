@@ -16,7 +16,8 @@ defmodule BoundaryVisualizer.Application do
       # Start a worker by calling: BoundaryVisualizer.Worker.start_link(arg)
       # {BoundaryVisualizer.Worker, arg},
       # Start to serve requests, typically the last entry
-      BoundaryVisualizerWeb.Endpoint
+      BoundaryVisualizerWeb.Endpoint,
+      {Oban, Application.fetch_env!(:boundary_visualizer, Oban)}
     ]
 
     # See https://elixir.hexdocs.pm/Supervisor.html

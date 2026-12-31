@@ -7,11 +7,11 @@ This document outlines the sequential implementation roadmap for **Boundary Visu
 ## Phase 0: Project Foundation & Domain Schemas
 **Goal**: Initialize the Phoenix LiveView application, establish test harness & code standards, and create Ecto migrations.
 
-- [ ] **0.1. Scaffold Application**:
+- [x] **0.1. Scaffold Application**:
   - Run `mix phx.new boundary_visualizer --database postgres --live`.
   - Add core dependencies to `mix.exs`: `req`, `ueberauth`, `ueberauth_github`, `oban`, `jason`.
   - Configure assets and install npm dependencies (`cytoscape`, `cytoscape-dagre`).
-- [ ] **0.2. Database Migrations & Schemas**:
+- [x] **0.2. Database Migrations & Schemas**:
   - `users` (GitHub identity and session).
   - `repositories` (tracked branches, sync timestamps).
   - `pull_requests` (PR status, opened/updated timestamps, review wait time, focus items).
@@ -19,7 +19,7 @@ This document outlines the sequential implementation roadmap for **Boundary Visu
   - `test_runs` (JSONB environment, summary, results).
   - `cve_entries` (Bugzilla status, `is_open`, branch status matrix, backport commands).
   - `release_deltas` (tag comparisons, applicable vs. fixed CVEs, RPM changelog).
-- [ ] **0.3. Quality & CI Tooling**:
+- [x] **0.3. Quality & CI Tooling**:
   - Configure `credo`, `dialyxir`, `sobelow`, and `excoveralls` (enforcing >=80% test coverage).
   - Add contract validators for `.review/boundaries.json`, `.review/cves.json`, and `.review/runs/*.json`.
 
@@ -28,17 +28,17 @@ This document outlines the sequential implementation roadmap for **Boundary Visu
 ## Phase 1: Ingestion Engine & Headless CLI Tasks
 **Goal**: Build the core data ingestion pipeline and CLI tools to allow execution inside CI workflows.
 
-- [ ] **1.1. Review Ingestion Context (`BoundaryVisualizer.Review.Ingestion`)**:
+- [x] **1.1. Review Ingestion Context (`BoundaryVisualizer.Review.Ingestion`)**:
   - Parser for `.review/` files with JSON schema validation.
   - Snapshot diff engine (detecting `added`, `modified`, `breaking`, `removed`, `impacted` nodes).
   - Test mapping validator (verifying that every modified/impacted component maps to passing tests in `latest.json`).
-- [ ] **1.2. PR Check CLI Task (`mix boundary.check`)**:
+- [x] **1.2. PR Check CLI Task (`mix boundary.check`)**:
   - Headless runner for GitHub Actions PR checks.
   - Exits with code `0` (pass), `1` (untested boundary), or `2` (breaking contract change).
   - Generates sticky PR markdown comment summary.
-- [ ] **1.3. Release Gate CLI Task (`mix boundary.release_gate`)**:
+- [x] **1.3. Release Gate CLI Task (`mix boundary.release_gate`)**:
   - Checks target release branch for zero pending CVE backports and passing test runs.
-- [ ] **1.4. Release Notes Generator (`mix boundary.release_notes`)**:
+- [x] **1.4. Release Notes Generator (`mix boundary.release_notes`)**:
   - Generates GitHub Release Markdown and SUSE OBS `.changes` RPM changelog format.
 
 ---
@@ -46,18 +46,17 @@ This document outlines the sequential implementation roadmap for **Boundary Visu
 ## Phase 2: GitHub & Bugzilla Integrations
 **Goal**: Enable server-side data synchronization and webhook event handling without browser CORS calls.
 
-- [ ] **2.1. Authentication & Authorization**:
-  - Ueberauth GitHub OAuth flow (`auth_controller.ex`).
-  - Org membership verification (`GITHUB_ALLOWED_ORG`).
-  - Session plugs and LiveView `on_mount` authentication hook (`auth_hooks.ex`).
-- [ ] **2.2. GitHub REST Client (`github_client.ex`)**:
-  - Fetch PR metadata (`created_at`, `updated_at`, `requested_reviewers`).
-  - Fetch reviews and compute `calculate_review_wait_time/2`.
-  - Compare tags and fetch release assets.
-- [ ] **2.3. Bugzilla REST Client (`bugzilla_client.ex`)**:
-  - Fetch bug records by ID (`/rest/bug?id=...`).
+- [x] **2.1. Authentication & Authorization Architecture**:
+  - Updated design: Users authenticate via Ueberauth GitHub OAuth flow (`auth_controller.ex`).
+  - Updated design: Background jobs and server-side repo syncing use a Server PAT / GitHub App token (configured via environment variables) to fetch data across all org repositories. Bugzilla uses an API Key (`BUGZILLA_API_KEY`).
+- [x] **2.2. GitHub REST Client Implementation (`github_client.ex`)**:
+  - Implement fetching PR metadata (`created_at`, `updated_at`, `requested_reviewers`) using the server token.
+  - Implement fetching reviews and compute `calculate_review_wait_time/2`.
+  - Implement org repo synchronization (`list_org_repos`) using the server token.
+- [x] **2.3. Bugzilla REST Client Implementation (`bugzilla_client.ex`)**:
+  - Implement fetching bug records by ID (`/rest/bug?id=...`).
   - Resolve `is_open` status (`NEW`, `ASSIGNED`, `REOPENED`, `RESOLVED`, `CLOSED`).
-- [ ] **2.4. Webhooks & Background Sync (`Oban`)**:
+- [x] **2.4. Webhooks & Background Sync (`Oban`)**:
   - `WebhookController`: HMAC verification (`X-Hub-Signature-256`) for `pull_request`, `pull_request_review`, and `push`.
   - `SyncWorker`: Periodic job for PR review SLA tracking and Bugzilla bug status refresh.
 
