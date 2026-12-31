@@ -16,6 +16,7 @@ defmodule BoundaryVisualizer.Release.CveEntry do
     field :linked_components, {:array, :string}
     field :verified_tests, :map
     field :bugzilla_cached_status, :map
+    field :visibility, :string, default: "public"
     field :repository_id, :id
 
     timestamps(type: :utc_datetime)
@@ -37,7 +38,8 @@ defmodule BoundaryVisualizer.Release.CveEntry do
       :branch_status,
       :linked_components,
       :verified_tests,
-      :bugzilla_cached_status
+      :bugzilla_cached_status,
+      :visibility
     ])
     |> validate_required([
       :cve_id,
@@ -51,5 +53,6 @@ defmodule BoundaryVisualizer.Release.CveEntry do
       :affected_packages,
       :linked_components
     ])
+    |> validate_inclusion(:visibility, ["public", "restricted"])
   end
 end

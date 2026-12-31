@@ -6,10 +6,14 @@ defmodule BoundaryVisualizer.BugzillaClient do
   def client() do
     # Usually public or uses an api key
     base_url = System.get_env("BUGZILLA_API_URL") || "https://bugzilla.suse.com/rest"
-    
+
     opts = [base_url: base_url]
-    opts = if key = System.get_env("BUGZILLA_API_KEY"), do: Keyword.put(opts, :auth, {:bearer, key}), else: opts
-    
+
+    opts =
+      if key = System.get_env("BUGZILLA_API_KEY"),
+        do: Keyword.put(opts, :auth, {:bearer, key}),
+        else: opts
+
     Req.new(opts)
   end
 

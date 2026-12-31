@@ -16,6 +16,7 @@ defmodule BoundaryVisualizer.Repo.Migrations.CreateCveEntries do
       add :linked_components, {:array, :string}
       add :verified_tests, :map
       add :bugzilla_cached_status, :map
+      add :visibility, :string, default: "public", null: false
       add :repository_id, references(:repositories, on_delete: :delete_all)
 
       timestamps(type: :utc_datetime)

@@ -22,4 +22,11 @@ defmodule BoundaryVisualizer.Review.Ingestion.Validator do
   end
 
   def validate_run(_), do: {:error, :invalid_run_contract}
+
+  def validate_sbom(%{"bomFormat" => "CycloneDX", "components" => components})
+      when is_list(components) do
+    :ok
+  end
+
+  def validate_sbom(_), do: {:error, :invalid_sbom_contract}
 end

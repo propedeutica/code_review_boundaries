@@ -28,18 +28,22 @@ defmodule Mix.Tasks.Boundary.ReleaseGate do
   defp process_files(cves, run, target_branch) do
     entries = Map.get(cves, "entries", [])
 
-    pending_cves = Enum.filter(entries, fn entry ->
-      branches = Map.get(entry, "branches", %{})
-      branch_status = Map.get(branches, target_branch, %{})
-      Map.get(branch_status, "status") == "pending_backport"
-    end)
+    pending_cves =
+      Enum.filter(entries, fn entry ->
+        branches = Map.get(entry, "branches", %{})
+        branch_status = Map.get(branches, target_branch, %{})
+        Map.get(branch_status, "status") == "pending_backport"
+      end)
 
     summary = Map.get(run, "summary", %{})
     tests_failed? = Map.get(summary, "failed", 0) > 0
 
     cond do
       pending_cves != [] ->
-        Mix.shell().error("Error: Found #{length(pending_cves)} pending CVE backports for branch #{target_branch}.")
+        Mix.shell().error(
+          "Error: Found #{length(pending_cves)} pending CVE backports for branch #{target_branch}."
+        )
+
         halt_task(1)
 
       tests_failed? ->
@@ -57,7 +61,9 @@ defmodule Mix.Tasks.Boundary.ReleaseGate do
   end
 
   defp args_to_opts(args) do
-    {opts, _, _} = OptionParser.parse(args, strict: [cves: :string, run: :string, branch: :string])
+    {opts, _, _} =
+      OptionParser.parse(args, strict: [cves: :string, run: :string, branch: :string])
+
     opts
   end
 end

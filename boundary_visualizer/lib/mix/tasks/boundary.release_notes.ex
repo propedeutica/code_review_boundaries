@@ -12,8 +12,10 @@ defmodule Mix.Tasks.Boundary.ReleaseNotes do
     target_branch = Keyword.get(opts, :branch, "main")
 
     case Parser.parse_file(cves_path, :cves) do
-      {:ok, cves} -> process_cves(cves, format, target_branch)
-      {:error, reason} -> 
+      {:ok, cves} ->
+        process_cves(cves, format, target_branch)
+
+      {:error, reason} ->
         Mix.shell().error("Failed to parse cves file: #{inspect(reason)}")
         halt_task(1)
     end
@@ -22,16 +24,21 @@ defmodule Mix.Tasks.Boundary.ReleaseNotes do
   defp process_cves(cves, format, target_branch) do
     entries = Map.get(cves, "entries", [])
 
-    fixed_cves = Enum.filter(entries, fn entry ->
-      branches = Map.get(entry, "branches", %{})
-      branch_status = Map.get(branches, target_branch, %{})
-      Map.get(branch_status, "status") == "fixed"
-    end)
+    fixed_cves =
+      Enum.filter(entries, fn entry ->
+        branches = Map.get(entry, "branches", %{})
+        branch_status = Map.get(branches, target_branch, %{})
+        Map.get(branch_status, "status") == "fixed"
+      end)
 
     output =
       case format do
-        "markdown" -> generate_markdown(fixed_cves, target_branch)
-        "obs" -> generate_obs(fixed_cves)
+        "markdown" ->
+          generate_markdown(fixed_cves, target_branch)
+
+        "obs" ->
+          generate_obs(fixed_cves)
+
         _ ->
           Mix.shell().error("Unknown format: #{format}. Use 'markdown' or 'obs'.")
           halt_task(1)
@@ -85,7 +92,9 @@ defmodule Mix.Tasks.Boundary.ReleaseNotes do
   end
 
   defp args_to_opts(args) do
-    {opts, _, _} = OptionParser.parse(args, strict: [cves: :string, format: :string, branch: :string])
+    {opts, _, _} =
+      OptionParser.parse(args, strict: [cves: :string, format: :string, branch: :string])
+
     opts
   end
 end

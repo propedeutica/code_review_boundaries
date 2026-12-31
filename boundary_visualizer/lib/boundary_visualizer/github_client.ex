@@ -2,7 +2,7 @@ defmodule BoundaryVisualizer.GithubClient do
   @moduledoc """
   Client for interacting with the GitHub API.
   """
-  
+
   def client(token) do
     Req.new(
       base_url: "https://api.github.com",
@@ -41,10 +41,11 @@ defmodule BoundaryVisualizer.GithubClient do
           tracked_branches: [repo["default_branch"]],
           last_synced_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
-        
+
         # Depending on our logic, we upsert them. We will use a dedicated function in Review context.
         BoundaryVisualizer.Review.upsert_repository(attrs)
       end)
+
       {:ok, :synced}
     end
   end
@@ -60,7 +61,7 @@ defmodule BoundaryVisualizer.GithubClient do
     # In a full implementation, we'd query the PR's timeline for 'review_requested' events.
     # For now, let's just use the PR created_at if no reviews are found, 
     # or the last review submitted_at if someone already reviewed.
-    base_time_str = 
+    base_time_str =
       case List.last(reviews) do
         nil -> pr["created_at"]
         review -> review["submitted_at"] || pr["created_at"]
@@ -69,6 +70,7 @@ defmodule BoundaryVisualizer.GithubClient do
     case DateTime.from_iso8601(base_time_str) do
       {:ok, base_time, _offset} ->
         DateTime.diff(DateTime.utc_now(), base_time, :second)
+
       _ ->
         0
     end
@@ -77,10 +79,13 @@ defmodule BoundaryVisualizer.GithubClient do
   def list_linked_issues_and_bugs(pr_body) when is_binary(pr_body) do
     # Regex to find GitHub issues like #123 and Bugzilla like bsc#123456
     gh_issues = Regex.scan(~r/#(\d+)/, pr_body) |> Enum.map(fn [_, id] -> {:github, id} end)
-    bz_bugs = Regex.scan(~r/(?:bsc|boo)#(\d+)/i, pr_body) |> Enum.map(fn [_, id] -> {:bugzilla, id} end)
-    
+
+    bz_bugs =
+      Regex.scan(~r/(?:bsc|boo)#(\d+)/i, pr_body) |> Enum.map(fn [_, id] -> {:bugzilla, id} end)
+
     gh_issues ++ bz_bugs
   end
+
   def list_linked_issues_and_bugs(_), do: []
 
   defp handle_response({:ok, %{status: 200, body: body}}), do: {:ok, body}

@@ -16,4 +16,5 @@ defmodule BoundaryVisualizer.Review.Ingestion.Parser do
   defp validate_type(json, :boundaries), do: Validator.validate_boundaries(json)
   defp validate_type(json, :cves), do: Validator.validate_cves(json)
   defp validate_type(json, :run), do: Validator.validate_run(json)
+  defp validate_type(json, :sbom), do: Validator.validate_sbom(json)
 end

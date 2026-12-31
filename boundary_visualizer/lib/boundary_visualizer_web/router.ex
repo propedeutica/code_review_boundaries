@@ -18,6 +18,22 @@ defmodule BoundaryVisualizerWeb.Router do
     pipe_through :browser
 
     get "/", PageController, :home
+
+    # Auth Routes
+    get "/login", AuthController, :request
+    delete "/logout", AuthController, :delete
+    get "/auth/:provider", AuthController, :request
+    get "/auth/:provider/callback", AuthController, :callback
+
+    # Authenticated LiveViews
+    live_session :authenticated,
+      on_mount: [{BoundaryVisualizerWeb.AuthHooks, :ensure_authenticated}] do
+      live "/repo/:owner/:name/pr/:pr", ReviewLive, :show
+    end
+  end
+
+  scope "/webhooks", BoundaryVisualizerWeb do
+    post "/github", WebhookController, :github
   end
 
   # Other scopes may use custom stacks.

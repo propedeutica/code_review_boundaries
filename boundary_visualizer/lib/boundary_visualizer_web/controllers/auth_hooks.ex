@@ -12,9 +12,11 @@ defmodule BoundaryVisualizerWeb.AuthHooks do
         case Accounts.get_user(user_id) do
           nil ->
             {:halt, redirect(socket, to: "/login")}
+
           user ->
             {:cont, assign(socket, current_user: user, github_token: token)}
         end
+
       _ ->
         {:halt, redirect(socket, to: "/login")}
     end
