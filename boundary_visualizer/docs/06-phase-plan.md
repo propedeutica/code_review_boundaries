@@ -36,10 +36,10 @@ This document outlines the sequential implementation roadmap for **Boundary Visu
 ## Phase 3: Mode 1 — Day-to-Day PR Review GUI
 **Goal**: Build the interactive LiveView interface for reviewing PR diffs, review urgency, and open issues.
 
-- [ ] **3.1. Cytoscape + Dagre JS Graph Hook (`boundary_graph.js`)**: ...
-- [ ] **3.2. PR Review LiveView (`review_live.ex`)**: ...
-- [ ] **3.3. Boundary Drawer Component (`boundary_drawer.ex`)**: ...
-- [ ] **3.4. Real-time PubSub Sync**: ...
+- [x] **3.1. Cytoscape + Dagre JS Graph Hook (`boundary_graph.js`)**: Complete. Supports LR layout, node status styling (`added`, `modified`, `breaking`, `impacted`, `unchanged`), tap selection, and real-time updates.
+- [x] **3.2. PR Review LiveView (`review_live.ex`)**: Complete. Displays PR SLA aging banner (<24h, 24-48h, >48h stale), reviewer badges, open Bugzilla issue count, and review focus items.
+- [x] **3.3. Boundary Drawer Component**: Complete. Interactive 4-tab inspection drawer covering Boundary Diff, Deep State & Process Flow, Tests & Diagnostics, and Traceability & Open Bugs.
+- [x] **3.4. Real-time PubSub Sync**: Complete. Subscribed to `"repo:#{repo_id}"` for instant multi-user synchronization.
 
 ---
 

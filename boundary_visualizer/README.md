@@ -1,18 +1,29 @@
-# BoundaryVisualizer
+# Boundary Visualizer Application
 
-To start your Phoenix server:
+This directory contains the Phoenix LiveView application for **Boundary Visualizer**.
 
-* Run `mix setup` to install and setup dependencies
-* Start Phoenix endpoint with `mix phx.server` or inside IEx with `iex -S mix phx.server`
+See the main [Project README](../README.md) for full architecture, contracts, and workflow guides.
 
-Now you can visit [`localhost:4000`](http://localhost:4000) from your browser.
+## Quick Setup
 
-Ready to run in production? Please [check our deployment guides](https://phoenix.hexdocs.pm/deployment.html).
+```bash
+# Setup dependencies and database
+mix setup
 
-## Learn more
+# Run the server
+mix phx.server
 
-* Official website: https://www.phoenixframework.org/
-* Guides: https://phoenix.hexdocs.pm/overview.html
-* Docs: https://phoenix.hexdocs.pm
-* Forum: https://elixirforum.com/c/phoenix-forum
-* Source: https://github.com/phoenixframework/phoenix
+# Run test suite & quality gate
+mix precommit
+```
+
+## Documentation
+
+Comprehensive project documentation is available in [`docs/`](docs/):
+- [`01-architecture.md`](docs/01-architecture.md) — System architecture & stack
+- [`02-schemas.md`](docs/02-schemas.md) — Ecto schemas & `.review/` JSON contracts
+- [`03-auth-and-integrations.md`](docs/03-auth-and-integrations.md) — GitHub OAuth, Bugzilla integration & CI tasks
+- [`04-ui-and-graph.md`](docs/04-ui-and-graph.md) — LiveViews, Cytoscape DAG canvas & PubSub
+- [`06-phase-plan.md`](docs/06-phase-plan.md) — Project phase roadmap
+- [`07-existing-codebase-bootstrapping.md`](docs/07-existing-codebase-bootstrapping.md) — Bootstrapping `.review/`
+- [`08-deployment.md`](docs/08-deployment.md) — Production deployment & variables

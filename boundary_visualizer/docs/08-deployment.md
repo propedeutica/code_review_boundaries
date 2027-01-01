@@ -28,13 +28,13 @@ While users authenticate via OAuth for personal actions, the backend `SyncWorker
     *   `Contents`: Read (to fetch `.review/` files).
     *   `Pull Requests`: Read & Write (to read diffs and post summary comments).
     *   `Webhooks`: Read & Write (if allowing the visualizer to auto-configure repo webhooks).
-3. Set `GITHUB_SERVER_TOKEN` in the environment.
+3. Set `GITHUB_TOKEN` (or `GITHUB_SERVER_TOKEN`) in the environment.
 
 ## 3. Bugzilla Configuration
 
 Bugzilla integration requires a valid instance URL and per-user API keys.
 
-1. Set `BUGZILLA_URL` in your deployment environment (e.g., `https://bugzilla.suse.com`).
+1. Set `BUGZILLA_INSTANCE_URL` (or `BUGZILLA_API_URL`) in your deployment environment (e.g., `https://bugzilla.suse.com/rest`).
 2. **User Configuration:** The deployment does *not* need a global Bugzilla API key. Instead, each developer logs into the Boundary Visualizer, navigates to `/settings/integrations`, and provides their personal Bugzilla API Key. This ensures that updates made to Bugzilla via the visualizer UI are properly attributed to the individual developer.
 
 ## 4. Database Setup
