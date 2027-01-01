@@ -22,6 +22,34 @@ defmodule BoundaryVisualizer.Accounts do
   end
 
   @doc """
+  Returns the total number of users.
+  """
+  def count_users do
+    Repo.aggregate(User, :count, :id)
+  end
+
+  @doc """
+  Returns the total number of admins.
+  """
+  def count_admins do
+    import Ecto.Query
+    Repo.aggregate(from(u in User, where: u.is_admin == true), :count, :id)
+  end
+
+  @doc """
+  Updates a user's admin role, ensuring the last admin cannot be demoted.
+  """
+  def update_user_role(%User{} = user, is_admin) when is_boolean(is_admin) do
+    if user.is_admin and not is_admin and count_admins() <= 1 do
+      {:error, :last_admin}
+    else
+      user
+      |> User.changeset(%{is_admin: is_admin})
+      |> Repo.update()
+    end
+  end
+
+  @doc """
   Gets a single user.
 
   Raises `Ecto.NoResultsError` if the User does not exist.

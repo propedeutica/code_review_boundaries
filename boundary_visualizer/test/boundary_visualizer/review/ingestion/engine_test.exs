@@ -15,7 +15,7 @@ defmodule BoundaryVisualizer.Review.Ingestion.EngineTest do
       assert length(result["modified"]) == 1
       assert length(result["breaking"]) == 1
       assert length(result["unchanged"]) == 1
-      assert length(result["added"]) == 0
+      assert result["added"] == []
     end
   end
 

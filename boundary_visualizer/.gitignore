@@ -35,3 +35,8 @@ boundary_visualizer-*.tar
 npm-debug.log
 /assets/node_modules/
 
+# Local Environment Variables
+.env
+.env.*
+*.secret.exs
+

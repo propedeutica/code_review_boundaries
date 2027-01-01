@@ -18,8 +18,18 @@ defmodule BoundaryVisualizer.Review.TestRun do
   @doc false
   def changeset(test_run, attrs) do
     test_run
-    |> cast(attrs, [:run_id, :commit_sha, :branch, :executed_at, :environment, :summary, :results])
+    |> cast(attrs, [
+      :run_id,
+      :commit_sha,
+      :branch,
+      :executed_at,
+      :environment,
+      :summary,
+      :results,
+      :repository_id
+    ])
     |> validate_required([:run_id, :commit_sha, :branch, :executed_at, :results])
     |> unique_constraint(:run_id)
+    |> foreign_key_constraint(:repository_id)
   end
 end

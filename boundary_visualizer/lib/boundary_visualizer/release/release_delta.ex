@@ -31,7 +31,8 @@ defmodule BoundaryVisualizer.Release.ReleaseDelta do
       :label_summary,
       :compare_url,
       :rpm_changeset,
-      :synced_at
+      :synced_at,
+      :repository_id
     ])
     |> validate_required([
       :from_tag,
@@ -45,5 +46,6 @@ defmodule BoundaryVisualizer.Release.ReleaseDelta do
       :rpm_changeset,
       :synced_at
     ])
+    |> foreign_key_constraint(:repository_id)
   end
 end

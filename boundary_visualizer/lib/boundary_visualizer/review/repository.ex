@@ -17,5 +17,6 @@ defmodule BoundaryVisualizer.Review.Repository do
     repository
     |> cast(attrs, [:owner, :name, :default_branch, :tracked_branches, :last_synced_at])
     |> validate_required([:owner, :name, :default_branch, :tracked_branches, :last_synced_at])
+    |> unique_constraint([:owner, :name])
   end
 end

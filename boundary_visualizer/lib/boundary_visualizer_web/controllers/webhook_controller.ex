@@ -5,6 +5,9 @@ defmodule BoundaryVisualizerWeb.WebhookController do
   Handles unauthenticated webhooks from GitHub, verifying them via HMAC.
   """
 
+  alias BoundaryVisualizer.Review
+  alias BoundaryVisualizer.Review.SyncWorker
+
   # Skip CSRF for webhooks
   plug :verify_github_signature
 
@@ -22,28 +25,27 @@ defmodule BoundaryVisualizerWeb.WebhookController do
   end
 
   defp handle_pull_request(%{"action" => _action, "pull_request" => pr, "repository" => repo}) do
-    # Find repo in DB and enqueue sync if tracked
-    owner = repo["owner"]["login"]
+    owner = get_in(repo, ["owner", "login"])
     name = repo["name"]
 
-    if repo_record = BoundaryVisualizer.Review.get_repository_by_name(owner, name) do
+    if repo_record = Review.get_repository_by_name(owner, name) do
       %{
         "type" => "sync_pr",
         "repo_id" => repo_record.id,
         "pr_number" => pr["number"]
       }
-      |> Oban.Job.new(queue: :sync)
+      |> SyncWorker.new()
       |> Oban.insert()
     end
   end
 
+  defp handle_pull_request(_), do: :ok
+
   defp handle_pull_request_review(params) do
-    # Re-sync PR to update review SLAs
     handle_pull_request(params)
   end
 
   defp handle_push(_params) do
-    # Trigger boundary ingestion or snapshot update
     :ok
   end
 
@@ -51,16 +53,10 @@ defmodule BoundaryVisualizerWeb.WebhookController do
     secret = System.get_env("GITHUB_WEBHOOK_SECRET")
 
     if is_nil(secret) do
-      # If no secret configured, fail or skip? Usually fail for security.
       conn |> send_resp(500, "Webhook secret not configured") |> halt()
     else
       signature = get_req_header(conn, "x-hub-signature-256") |> List.first() || ""
-
-      # For plug to read body, it might need caching, but assuming standard Plug.Parsers is configured
-      # To do true HMAC we need the raw body. 
-      # In Phoenix, usually we configure `Plug.Parsers` with `body_reader: {CacheBodyReader, :read_body, []}`
-      # Assuming we have access to it via assigns:
-      raw_body = conn.assigns[:raw_body] || ""
+      raw_body = conn.private[:raw_body] || conn.assigns[:raw_body] || ""
 
       expected =
         "sha256=" <>

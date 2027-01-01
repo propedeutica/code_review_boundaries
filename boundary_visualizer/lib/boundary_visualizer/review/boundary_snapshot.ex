@@ -5,11 +5,11 @@ defmodule BoundaryVisualizer.Review.BoundarySnapshot do
   schema "boundary_snapshots" do
     field :branch, :string
     field :commit_sha, :string
-    field :meta, :map
-    field :references, :map
-    field :components, {:array, :map}
-    field :relationships, {:array, :map}
-    field :process_docs, {:array, :map}
+    field :meta, :map, default: %{}
+    field :references, :map, default: %{}
+    field :components, {:array, :map}, default: []
+    field :relationships, {:array, :map}, default: []
+    field :process_docs, {:array, :map}, default: []
     field :repository_id, :id
     field :pull_request_id, :id
 
@@ -26,8 +26,12 @@ defmodule BoundaryVisualizer.Review.BoundarySnapshot do
       :references,
       :components,
       :relationships,
-      :process_docs
+      :process_docs,
+      :repository_id,
+      :pull_request_id
     ])
-    |> validate_required([:branch, :commit_sha, :components, :relationships, :process_docs])
+    |> validate_required([:branch, :commit_sha, :components, :relationships])
+    |> foreign_key_constraint(:repository_id)
+    |> foreign_key_constraint(:pull_request_id)
   end
 end

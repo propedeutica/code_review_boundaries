@@ -31,42 +31,57 @@ defmodule BoundaryVisualizerWeb.Layouts do
     default: nil,
     doc: "the current [scope](https://phoenix.hexdocs.pm/scopes.html)"
 
+  attr :full_width, :boolean, default: false
+  attr :container_class, :string, default: nil
+
   slot :inner_block, required: true
 
   def app(assigns) do
     ~H"""
-    <header class="navbar px-4 sm:px-6 lg:px-8">
+    <header class="navbar bg-white border-b px-4 sm:px-6 lg:px-8 z-30 shadow-xs">
       <div class="flex-1">
         <a href="/" class="flex-1 flex w-fit items-center gap-2">
-          <img src={~p"/images/logo.svg"} width="36" />
-          <span class="text-sm font-semibold">v{Application.spec(:phoenix, :vsn)}</span>
+          <span class="text-indigo-600 font-bold tracking-tight text-lg">Boundary Visualizer</span>
         </a>
       </div>
       <div class="flex-none">
-        <ul class="flex px-1 space-x-4 items-center">
+        <ul class="flex px-1 space-x-3 items-center text-sm">
           <li>
-            <a href="https://phoenixframework.org/" class="btn btn-ghost">Website</a>
+            <a
+              href="/repositories"
+              class="text-slate-600 hover:text-slate-900 font-medium px-2 py-1 rounded"
+            >Repositories</a>
           </li>
           <li>
-            <a href="https://github.com/phoenixframework/phoenix" class="btn btn-ghost">GitHub</a>
+            <a
+              href="/settings/integrations"
+              class="text-slate-600 hover:text-slate-900 font-medium px-2 py-1 rounded"
+            >Integrations</a>
+          </li>
+          <li>
+            <a
+              href="/settings/users"
+              class="text-slate-600 hover:text-slate-900 font-medium px-2 py-1 rounded"
+            >Users</a>
           </li>
           <li>
             <.theme_toggle />
-          </li>
-          <li>
-            <a href="https://phoenix.hexdocs.pm/overview.html" class="btn btn-primary">
-              Get Started <span aria-hidden="true">&rarr;</span>
-            </a>
           </li>
         </ul>
       </div>
     </header>
 
-    <main class="px-4 py-20 sm:px-6 lg:px-8">
-      <div class="mx-auto max-w-2xl space-y-4">
+    <%= if @full_width do %>
+      <main class={@container_class || "w-full flex-1"}>
         {render_slot(@inner_block)}
-      </div>
-    </main>
+      </main>
+    <% else %>
+      <main class="px-4 py-8 sm:px-6 lg:px-8">
+        <div class={@container_class || "mx-auto max-w-4xl space-y-4"}>
+          {render_slot(@inner_block)}
+        </div>
+      </main>
+    <% end %>
 
     <.flash_group flash={@flash} />
     """

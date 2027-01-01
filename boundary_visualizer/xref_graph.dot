@@ -17,21 +17,63 @@ digraph "xref graph" {
   "lib/boundary_visualizer_web/components/layouts.ex" -> "lib/boundary_visualizer_web/endpoint.ex"
   "lib/boundary_visualizer_web/components/layouts.ex" -> "lib/boundary_visualizer_web/gettext.ex"
   "lib/boundary_visualizer_web/components/layouts.ex" -> "lib/boundary_visualizer_web/router.ex"
+  "lib/boundary_visualizer_web/router.ex" -> "lib/boundary_visualizer_web/controllers/auth_controller.ex"
+  "lib/boundary_visualizer_web/controllers/auth_controller.ex" -> "lib/boundary_visualizer/accounts.ex"
+  "lib/boundary_visualizer_web/controllers/auth_controller.ex" -> "lib/boundary_visualizer_web.ex" [label="(compile)"]
+  "lib/boundary_visualizer_web/controllers/auth_controller.ex" -> "lib/boundary_visualizer_web/endpoint.ex"
+  "lib/boundary_visualizer_web/controllers/auth_controller.ex" -> "lib/boundary_visualizer_web/gettext.ex"
+  "lib/boundary_visualizer_web/controllers/auth_controller.ex" -> "lib/boundary_visualizer_web/router.ex"
+  "lib/boundary_visualizer_web/router.ex" -> "lib/boundary_visualizer_web/controllers/auth_hooks.ex"
+  "lib/boundary_visualizer_web/controllers/auth_hooks.ex" -> "lib/boundary_visualizer/accounts.ex"
   "lib/boundary_visualizer_web/router.ex" -> "lib/boundary_visualizer_web/controllers/page_controller.ex"
   "lib/boundary_visualizer_web/controllers/page_controller.ex" -> "lib/boundary_visualizer_web.ex" [label="(compile)"]
   "lib/boundary_visualizer_web/controllers/page_controller.ex" -> "lib/boundary_visualizer_web/endpoint.ex"
   "lib/boundary_visualizer_web/controllers/page_controller.ex" -> "lib/boundary_visualizer_web/gettext.ex"
   "lib/boundary_visualizer_web/controllers/page_controller.ex" -> "lib/boundary_visualizer_web/router.ex"
-  "lib/boundary_visualizer_web/router.ex" -> "lib/boundary_visualizer_web/telemetry.ex"
-  "lib/boundary_visualizer/application.ex" -> "lib/boundary_visualizer_web/telemetry.ex"
-  "lib/boundary_visualizer/bugzilla_client.ex"
-  "lib/boundary_visualizer/github_client.ex"
-  "lib/boundary_visualizer/github_client.ex" -> "lib/boundary_visualizer/review.ex"
+  "lib/boundary_visualizer_web/router.ex" -> "lib/boundary_visualizer_web/controllers/webhook_controller.ex"
+  "lib/boundary_visualizer_web/controllers/webhook_controller.ex" -> "lib/boundary_visualizer/review.ex"
   "lib/boundary_visualizer/review.ex" -> "lib/boundary_visualizer/repo.ex"
   "lib/boundary_visualizer/review.ex" -> "lib/boundary_visualizer/review/boundary_snapshot.ex" [label="(export)"]
   "lib/boundary_visualizer/review.ex" -> "lib/boundary_visualizer/review/pull_request.ex" [label="(export)"]
   "lib/boundary_visualizer/review.ex" -> "lib/boundary_visualizer/review/repository.ex" [label="(export)"]
   "lib/boundary_visualizer/review.ex" -> "lib/boundary_visualizer/review/test_run.ex" [label="(export)"]
+  "lib/boundary_visualizer_web/controllers/webhook_controller.ex" -> "lib/boundary_visualizer_web.ex" [label="(compile)"]
+  "lib/boundary_visualizer_web/controllers/webhook_controller.ex" -> "lib/boundary_visualizer_web/endpoint.ex"
+  "lib/boundary_visualizer_web/controllers/webhook_controller.ex" -> "lib/boundary_visualizer_web/gettext.ex"
+  "lib/boundary_visualizer_web/controllers/webhook_controller.ex" -> "lib/boundary_visualizer_web/router.ex"
+  "lib/boundary_visualizer_web/router.ex" -> "lib/boundary_visualizer_web/live/repository_live/index.ex"
+  "lib/boundary_visualizer_web/live/repository_live/index.ex" -> "lib/boundary_visualizer_web.ex" [label="(compile)"]
+  "lib/boundary_visualizer_web/live/repository_live/index.ex" -> "lib/boundary_visualizer_web/components/core_components.ex" [label="(export)"]
+  "lib/boundary_visualizer_web/live/repository_live/index.ex" -> "lib/boundary_visualizer_web/endpoint.ex"
+  "lib/boundary_visualizer_web/live/repository_live/index.ex" -> "lib/boundary_visualizer_web/gettext.ex"
+  "lib/boundary_visualizer_web/live/repository_live/index.ex" -> "lib/boundary_visualizer_web/router.ex"
+  "lib/boundary_visualizer_web/router.ex" -> "lib/boundary_visualizer_web/live/review_live.ex"
+  "lib/boundary_visualizer_web/live/review_live.ex" -> "lib/boundary_visualizer/review/ingestion/parser.ex"
+  "lib/boundary_visualizer/review/ingestion/parser.ex" -> "lib/boundary_visualizer/review/ingestion/validator.ex"
+  "lib/boundary_visualizer_web/live/review_live.ex" -> "lib/boundary_visualizer_web.ex" [label="(compile)"]
+  "lib/boundary_visualizer_web/live/review_live.ex" -> "lib/boundary_visualizer_web/components/core_components.ex" [label="(export)"]
+  "lib/boundary_visualizer_web/live/review_live.ex" -> "lib/boundary_visualizer_web/endpoint.ex"
+  "lib/boundary_visualizer_web/live/review_live.ex" -> "lib/boundary_visualizer_web/gettext.ex"
+  "lib/boundary_visualizer_web/live/review_live.ex" -> "lib/boundary_visualizer_web/router.ex"
+  "lib/boundary_visualizer_web/router.ex" -> "lib/boundary_visualizer_web/live/settings_live/integrations.ex"
+  "lib/boundary_visualizer_web/live/settings_live/integrations.ex" -> "lib/boundary_visualizer/accounts.ex"
+  "lib/boundary_visualizer_web/live/settings_live/integrations.ex" -> "lib/boundary_visualizer_web.ex" [label="(compile)"]
+  "lib/boundary_visualizer_web/live/settings_live/integrations.ex" -> "lib/boundary_visualizer_web/components/core_components.ex" [label="(export)"]
+  "lib/boundary_visualizer_web/live/settings_live/integrations.ex" -> "lib/boundary_visualizer_web/endpoint.ex"
+  "lib/boundary_visualizer_web/live/settings_live/integrations.ex" -> "lib/boundary_visualizer_web/gettext.ex"
+  "lib/boundary_visualizer_web/live/settings_live/integrations.ex" -> "lib/boundary_visualizer_web/router.ex"
+  "lib/boundary_visualizer_web/router.ex" -> "lib/boundary_visualizer_web/live/settings_live/users.ex"
+  "lib/boundary_visualizer_web/live/settings_live/users.ex" -> "lib/boundary_visualizer/accounts.ex"
+  "lib/boundary_visualizer_web/live/settings_live/users.ex" -> "lib/boundary_visualizer_web.ex" [label="(compile)"]
+  "lib/boundary_visualizer_web/live/settings_live/users.ex" -> "lib/boundary_visualizer_web/components/core_components.ex" [label="(export)"]
+  "lib/boundary_visualizer_web/live/settings_live/users.ex" -> "lib/boundary_visualizer_web/endpoint.ex"
+  "lib/boundary_visualizer_web/live/settings_live/users.ex" -> "lib/boundary_visualizer_web/gettext.ex"
+  "lib/boundary_visualizer_web/live/settings_live/users.ex" -> "lib/boundary_visualizer_web/router.ex"
+  "lib/boundary_visualizer_web/router.ex" -> "lib/boundary_visualizer_web/telemetry.ex"
+  "lib/boundary_visualizer/application.ex" -> "lib/boundary_visualizer_web/telemetry.ex"
+  "lib/boundary_visualizer/bugzilla_client.ex"
+  "lib/boundary_visualizer/github_client.ex"
+  "lib/boundary_visualizer/github_client.ex" -> "lib/boundary_visualizer/review.ex"
   "lib/boundary_visualizer/mailer.ex"
   "lib/boundary_visualizer/release.ex"
   "lib/boundary_visualizer/release.ex" -> "lib/boundary_visualizer/release/cve_entry.ex" [label="(export)"]
@@ -44,7 +86,6 @@ digraph "xref graph" {
   "lib/boundary_visualizer/review/boundary_snapshot.ex"
   "lib/boundary_visualizer/review/ingestion/diff_engine.ex"
   "lib/boundary_visualizer/review/ingestion/parser.ex"
-  "lib/boundary_visualizer/review/ingestion/parser.ex" -> "lib/boundary_visualizer/review/ingestion/validator.ex"
   "lib/boundary_visualizer/review/ingestion/test_mapper.ex"
   "lib/boundary_visualizer/review/ingestion/validator.ex"
   "lib/boundary_visualizer/review/pull_request.ex"
@@ -57,13 +98,7 @@ digraph "xref graph" {
   "lib/boundary_visualizer_web/components/core_components.ex"
   "lib/boundary_visualizer_web/components/layouts.ex"
   "lib/boundary_visualizer_web/controllers/auth_controller.ex"
-  "lib/boundary_visualizer_web/controllers/auth_controller.ex" -> "lib/boundary_visualizer/accounts.ex"
-  "lib/boundary_visualizer_web/controllers/auth_controller.ex" -> "lib/boundary_visualizer_web.ex" [label="(compile)"]
-  "lib/boundary_visualizer_web/controllers/auth_controller.ex" -> "lib/boundary_visualizer_web/endpoint.ex"
-  "lib/boundary_visualizer_web/controllers/auth_controller.ex" -> "lib/boundary_visualizer_web/gettext.ex"
-  "lib/boundary_visualizer_web/controllers/auth_controller.ex" -> "lib/boundary_visualizer_web/router.ex"
   "lib/boundary_visualizer_web/controllers/auth_hooks.ex"
-  "lib/boundary_visualizer_web/controllers/auth_hooks.ex" -> "lib/boundary_visualizer/accounts.ex"
   "lib/boundary_visualizer_web/controllers/error_html.ex"
   "lib/boundary_visualizer_web/controllers/error_html.ex" -> "lib/boundary_visualizer_web.ex" [label="(compile)"]
   "lib/boundary_visualizer_web/controllers/error_html.ex" -> "lib/boundary_visualizer_web/components/core_components.ex" [label="(export)"]
@@ -80,13 +115,12 @@ digraph "xref graph" {
   "lib/boundary_visualizer_web/controllers/page_html.ex" -> "lib/boundary_visualizer_web/gettext.ex"
   "lib/boundary_visualizer_web/controllers/page_html.ex" -> "lib/boundary_visualizer_web/router.ex"
   "lib/boundary_visualizer_web/controllers/webhook_controller.ex"
-  "lib/boundary_visualizer_web/controllers/webhook_controller.ex" -> "lib/boundary_visualizer/review.ex"
-  "lib/boundary_visualizer_web/controllers/webhook_controller.ex" -> "lib/boundary_visualizer_web.ex" [label="(compile)"]
-  "lib/boundary_visualizer_web/controllers/webhook_controller.ex" -> "lib/boundary_visualizer_web/endpoint.ex"
-  "lib/boundary_visualizer_web/controllers/webhook_controller.ex" -> "lib/boundary_visualizer_web/gettext.ex"
-  "lib/boundary_visualizer_web/controllers/webhook_controller.ex" -> "lib/boundary_visualizer_web/router.ex"
   "lib/boundary_visualizer_web/endpoint.ex"
   "lib/boundary_visualizer_web/gettext.ex"
+  "lib/boundary_visualizer_web/live/repository_live/index.ex"
+  "lib/boundary_visualizer_web/live/review_live.ex"
+  "lib/boundary_visualizer_web/live/settings_live/integrations.ex"
+  "lib/boundary_visualizer_web/live/settings_live/users.ex"
   "lib/boundary_visualizer_web/router.ex"
   "lib/boundary_visualizer_web/telemetry.ex"
   "lib/mix/tasks/boundary.check.ex"

@@ -6,25 +6,23 @@
   - `GET /auth/:provider` & `GET /auth/:provider/callback` — `Ueberauth` (`github`)
   - `DELETE /logout` — clears session
   - `POST /webhooks/github` — unauthenticated pipeline, HMAC-verified with `GITHUB_WEBHOOK_SECRET`
-  - All LiveViews wrapped in `live_session :authenticated, on_mount: [{BoundaryVisualizerWeb.AuthHooks, :ensure_authenticated}]`
+  - Normal LiveViews wrapped in `live_session :authenticated, on_mount: [{BoundaryVisualizerWeb.AuthHooks, :ensure_authenticated}]`
+  - Admin LiveViews wrapped in `live_session :admin, on_mount: [{BoundaryVisualizerWeb.AuthHooks, :ensure_admin}]`
+
 - Scopes: `read:user user:email read:org repo`
 - Org check: If `GITHUB_ALLOWED_ORG` is set, verify membership via `GET /user/memberships/orgs/{org}` before creating the session.
-- **Note on Tokens**: Interactive users log in via Ueberauth to verify identity. However, background synchronization and multi-repo fetching use a configured Server PAT or GitHub App Token (`GITHUB_TOKEN` in the environment) to avoid depending on user sessions.
 
-### 1.1. Multi-Project Visibility & Authorization
-For organizations with multiple projects (e.g., Trento, SVMM), not all developers should see every repository. The visualizer currently implements a **GitHub-Mirrored Authorization** model, with planned support for advanced internal filtering:
+### 1.1. Role-Based Access Control (RBAC) & Multi-User Setup
+The application natively supports a multi-user environment where tokens are NOT shared globally.
+1. **Admin Bootstrap:** The very first user to log in via GitHub OAuth automatically receives the `is_admin: true` flag in the database.
+2. **Admin Privileges:** Admins can access the `/repositories` global settings, and the `/settings/users` portal to promote/demote other users. The system prevents demoting the final remaining admin.
+3. **Personal Integrations:** Every user has their own `/settings/integrations` page. While background syncs use a Server PAT, individual user actions (like commenting on PRs or updating Bugzilla) rely on the OAuth token in their session and the `bugzilla_api_key` stored securely on their personal User record.
 
-1. **The Ingestion Layer (God Mode):** The backend `SyncWorker` uses the Server PAT to ingest PRs, CVEs, and boundaries across all configured `TRACKED_REPOS`.
-2. **The Presentation Layer (User Mode):** When a user logs in, we capture their specific GitHub OAuth token. Before displaying a PR or repository dashboard, the application verifies if the *user's token* has at least `read` access to that specific GitHub repository.
-
-#### 1.1.1. Future Precision Controls (Embargoes & High-Security)
+### 1.2. Future Precision Controls (Embargoes & High-Security)
 As the system scales as an internal tool, more precise visibility controls will be required beyond standard GitHub repo access:
 
 *   **Embargoed / High-Security CVEs:** Not all developers with repo access should see details of embargoed zero-days. The system will support a `visibility: restricted` flag on `cve_entries`. To view these entries, a user must belong to a specific GitHub Team (e.g., `@org/security-core`).
-*   **Role-Based Access Control (RBAC):** We will implement a clear distinction between:
-    *   **Core Members & Reviewers:** Unrestricted view access to the repositories they maintain, including CVE matrixes and release gates.
-    *   **Casual Navigators:** Users who can view boundary graphs and open PRs but are locked out of sensitive release notes, embargoed Bugzilla details, and backport execution commands.
-*   **Group Mapping:** Instead of managing these roles in our local database, we will map them dynamically via the GitHub API by checking team memberships (e.g., `GET /orgs/{org}/teams/{team_slug}/memberships/{username}`).
+*   **Casual Navigators vs Core Members:** Only users mapped to core groups will be able to see embargoed Bugzilla details and backport execution commands. Casual navigators can only view the public boundary graphs.
 
 ---
 

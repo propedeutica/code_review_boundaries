@@ -7,93 +7,55 @@ This document outlines the sequential implementation roadmap for **Boundary Visu
 ## Phase 0: Project Foundation & Domain Schemas
 **Goal**: Initialize the Phoenix LiveView application, establish test harness & code standards, and create Ecto migrations.
 
-- [x] **0.1. Scaffold Application**:
-  - Run `mix phx.new boundary_visualizer --database postgres --live`.
-  - Add core dependencies to `mix.exs`: `req`, `ueberauth`, `ueberauth_github`, `oban`, `jason`.
-  - Configure assets and install npm dependencies (`cytoscape`, `cytoscape-dagre`).
-- [x] **0.2. Database Migrations & Schemas**:
-  - `users` (GitHub identity and session).
-  - `repositories` (tracked branches, sync timestamps).
-  - `pull_requests` (PR status, opened/updated timestamps, review wait time, focus items).
-  - `boundary_snapshots` (JSONB components, relationships, references).
-  - `test_runs` (JSONB environment, summary, results).
-  - `cve_entries` (Bugzilla status, `is_open`, branch status matrix, backport commands).
-  - `release_deltas` (tag comparisons, applicable vs. fixed CVEs, RPM changelog).
-- [x] **0.3. Quality & CI Tooling**:
-  - Configure `credo`, `dialyxir`, `sobelow`, and `excoveralls` (enforcing >=80% test coverage).
-  - Add contract validators for `.review/boundaries.json`, `.review/cves.json`, and `.review/runs/*.json`.
+- [x] **0.1. Scaffold Application**: Complete.
+- [x] **0.2. Database Migrations & Schemas**: Complete.
+- [x] **0.3. Quality & CI Tooling**: Complete.
 
 ---
 
 ## Phase 1: Ingestion Engine & Headless CLI Tasks
 **Goal**: Build the core data ingestion pipeline and CLI tools to allow execution inside CI workflows.
 
-- [x] **1.1. Review Ingestion Context (`BoundaryVisualizer.Review.Ingestion`)**:
-  - Parser for `.review/` files with JSON schema validation.
-  - Snapshot diff engine (detecting `added`, `modified`, `breaking`, `removed`, `impacted` nodes).
-  - Test mapping validator (verifying that every modified/impacted component maps to passing tests in `latest.json`).
-- [x] **1.2. PR Check CLI Task (`mix boundary.check`)**:
-  - Headless runner for GitHub Actions PR checks.
-  - Exits with code `0` (pass), `1` (untested boundary), or `2` (breaking contract change).
-  - Generates sticky PR markdown comment summary.
-- [x] **1.3. Release Gate CLI Task (`mix boundary.release_gate`)**:
-  - Checks target release branch for zero pending CVE backports and passing test runs.
-- [x] **1.4. Release Notes Generator (`mix boundary.release_notes`)**:
-  - Generates GitHub Release Markdown and SUSE OBS `.changes` RPM changelog format.
+- [x] **1.1. Review Ingestion Context (`BoundaryVisualizer.Review.Ingestion`)**: Complete.
+- [x] **1.2. PR Check CLI Task (`mix boundary.check`)**: Complete.
+- [x] **1.3. Release Gate CLI Task (`mix boundary.release_gate`)**: Complete.
+- [x] **1.4. Release Notes Generator (`mix boundary.release_notes`)**: Complete.
 
 ---
 
 ## Phase 2: GitHub & Bugzilla Integrations
 **Goal**: Enable server-side data synchronization and webhook event handling without browser CORS calls.
 
-- [x] **2.1. Authentication & Authorization Architecture**:
-  - Updated design: Users authenticate via Ueberauth GitHub OAuth flow (`auth_controller.ex`).
-  - Updated design: Background jobs and server-side repo syncing use a Server PAT / GitHub App token (configured via environment variables) to fetch data across all org repositories. Bugzilla uses an API Key (`BUGZILLA_API_KEY`).
-- [x] **2.2. GitHub REST Client Implementation (`github_client.ex`)**:
-  - Implement fetching PR metadata (`created_at`, `updated_at`, `requested_reviewers`) using the server token.
-  - Implement fetching reviews and compute `calculate_review_wait_time/2`.
-  - Implement org repo synchronization (`list_org_repos`) using the server token.
-- [x] **2.3. Bugzilla REST Client Implementation (`bugzilla_client.ex`)**:
-  - Implement fetching bug records by ID (`/rest/bug?id=...`).
-  - Resolve `is_open` status (`NEW`, `ASSIGNED`, `REOPENED`, `RESOLVED`, `CLOSED`).
-- [x] **2.4. Webhooks & Background Sync (`Oban`)**:
-  - `WebhookController`: HMAC verification (`X-Hub-Signature-256`) for `pull_request`, `pull_request_review`, and `push`.
-  - `SyncWorker`: Periodic job for PR review SLA tracking and Bugzilla bug status refresh.
+- [x] **2.1. Authentication & Authorization Architecture**: Complete. Per-user settings and global Admin roles are implemented.
+- [x] **2.2. GitHub REST Client Implementation (`github_client.ex`)**: Complete.
+- [x] **2.3. Bugzilla REST Client Implementation (`bugzilla_client.ex`)**: Complete.
+- [x] **2.4. Webhooks & Background Sync (`Oban`)**: Complete.
 
 ---
 
 ## Phase 3: Mode 1 — Day-to-Day PR Review GUI
 **Goal**: Build the interactive LiveView interface for reviewing PR diffs, review urgency, and open issues.
 
-- [ ] **3.1. Cytoscape + Dagre JS Graph Hook (`boundary_graph.js`)**:
-  - `rankDir: 'LR'` directed graph canvas.
-  - Node status styling (`added`, `modified`, `breaking`, `impacted`, `unchanged`).
-  - Tap event push (`select_node`) and live event updates (`graph_updated`).
-- [ ] **3.2. PR Review LiveView (`review_live.ex`)**:
-  - Run selector dropdown and filter controls (status, language, labels).
-  - PR Status & Review Aging Banner (`summary_strip.ex`) with green/amber/pulsing red SLA pills and reviewer avatars.
-  - "Review Focus Items" panel (high-risk signature changes, gRPC field numbers, untested nodes).
-- [ ] **3.3. Boundary Drawer Component (`boundary_drawer.ex`)**:
-  - Tab 1: Boundary Diff (side-by-side types, gRPC details, impacted callers).
-  - Tab 2: Tests (commands, suite grouping, failure excerpts).
-  - Tab 3: Traceability (linked Bugzilla bugs with live status pills, GitHub issues).
-- [ ] **3.4. Real-time PubSub Sync**:
-  - Subscribe LiveView to `"repo:#{repo_id}"` for immediate updates on PR events and snapshot uploads.
+- [ ] **3.1. Cytoscape + Dagre JS Graph Hook (`boundary_graph.js`)**: ...
+- [ ] **3.2. PR Review LiveView (`review_live.ex`)**: ...
+- [ ] **3.3. Boundary Drawer Component (`boundary_drawer.ex`)**: ...
+- [ ] **3.4. Real-time PubSub Sync**: ...
 
 ---
 
-## Phase 4: SBOM Generation & OSV CVE Integration
-**Goal**: Integrate an SBOM generator and map transitive dependencies to upstream CVE databases.
+## Phase 4: SBOM Generation, Comparison & OSV CVE Integration
+**Goal**: Integrate an SBOM generator, parse dependency trees, compare SBOM diffs across PRs, and map transitive dependencies to upstream CVE databases.
 
 - [ ] **4.1. SBOM Generation & Parsing**:
   - Integrate a CI tool (e.g., `mix sbom` or `syft`) to produce `.review/sbom.json`.
   - Add schema validator in `BoundaryVisualizer.Review.Ingestion.Validator` for SBOM parsing.
-- [ ] **4.2. Vulnerability Data Source Integration (`osv_client.ex`)**:
+- [ ] **4.2. SBOM Comparator**:
+  - Implement an engine to diff the `latest.json` SBOM against the target branch SBOM.
+  - Highlight added, removed, and upgraded packages within the PR review GUI.
+- [ ] **4.3. Vulnerability Data Source Integration (`osv_client.ex`)**:
   - Create a client for `https://api.osv.dev/v1/query` to check components against known CVEs.
-- [ ] **4.3. Bugzilla Correlation Worker**:
+- [ ] **4.4. Bugzilla Correlation Worker**:
   - Create an Oban worker (`SbomVulnerabilitySync`) that cross-references found CVEs against Bugzilla to find existing tracking tickets.
-- [ ] **4.4. CI/CD Release Gate Enforcement**:
-  - Update `mix boundary.release_gate` to check for OSV-identified critical vulnerabilities without merged backports.
 
 ---
 

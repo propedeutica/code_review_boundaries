@@ -39,7 +39,8 @@ defmodule BoundaryVisualizer.Release.CveEntry do
       :linked_components,
       :verified_tests,
       :bugzilla_cached_status,
-      :visibility
+      :visibility,
+      :repository_id
     ])
     |> validate_required([
       :cve_id,
@@ -47,12 +48,12 @@ defmodule BoundaryVisualizer.Release.CveEntry do
       :summary,
       :severity,
       :bugzilla_status,
-      :resolution,
       :is_open,
       :bugzilla_last_change_time,
       :affected_packages,
       :linked_components
     ])
     |> validate_inclusion(:visibility, ["public", "restricted"])
+    |> foreign_key_constraint(:repository_id)
   end
 end

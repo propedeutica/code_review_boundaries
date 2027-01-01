@@ -36,11 +36,11 @@ defmodule Mix.Tasks.Boundary.ReleaseNotes do
         "markdown" ->
           generate_markdown(fixed_cves, target_branch)
 
-        "obs" ->
+        f when f in ["obs", "rpm_changes"] ->
           generate_obs(fixed_cves)
 
         _ ->
-          Mix.shell().error("Unknown format: #{format}. Use 'markdown' or 'obs'.")
+          Mix.shell().error("Unknown format: #{format}. Use 'markdown' or 'rpm_changes'.")
           halt_task(1)
       end
 

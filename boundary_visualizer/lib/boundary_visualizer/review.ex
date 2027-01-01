@@ -420,4 +420,39 @@ defmodule BoundaryVisualizer.Review do
       conflict_target: [:repository_id, :number]
     )
   end
+
+  @doc """
+  Gets a pull request by repository ID and PR number.
+  """
+  def get_pull_request_by_number(repository_id, number) when is_binary(number) do
+    case Integer.parse(number) do
+      {num, ""} -> get_pull_request_by_number(repository_id, num)
+      _ -> nil
+    end
+  end
+
+  def get_pull_request_by_number(repository_id, number) when is_integer(number) do
+    Repo.get_by(PullRequest, repository_id: repository_id, number: number)
+  end
+
+  @doc """
+  Gets the latest boundary snapshot for a repository or pull request.
+  """
+  def get_latest_snapshot(repository_id, pull_request_id \\ nil) do
+    query =
+      from(s in BoundarySnapshot,
+        where: s.repository_id == ^repository_id,
+        order_by: [desc: s.inserted_at],
+        limit: 1
+      )
+
+    query =
+      if pull_request_id do
+        from(s in query, where: s.pull_request_id == ^pull_request_id)
+      else
+        query
+      end
+
+    Repo.one(query)
+  end
 end

@@ -35,4 +35,8 @@ defmodule BoundaryVisualizerWeb.ConnCase do
     BoundaryVisualizer.DataCase.setup_sandbox(tags)
     {:ok, conn: Phoenix.ConnTest.build_conn()}
   end
+
+  def log_in_user(conn, user, token \\ "mock_token") do
+    Plug.Test.init_test_session(conn, %{user_id: user.id, github_token: token})
+  end
 end

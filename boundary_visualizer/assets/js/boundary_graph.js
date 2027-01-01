@@ -8,7 +8,7 @@ export const BoundaryGraph = {
   mounted() {
     this.cy = cytoscape({
       container: this.el,
-      elements: JSON.parse(this.el.dataset.elements),
+      elements: JSON.parse(this.el.dataset.elements || "[]"),
       style: [
         {
           selector: 'node',
@@ -16,28 +16,37 @@ export const BoundaryGraph = {
             'label': 'data(label)',
             'text-valign': 'center',
             'text-halign': 'center',
-            'font-size': '10px',
+            'font-size': '11px',
+            'font-weight': '500',
             'width': 'label',
             'height': 'label',
-            'padding': '10px',
+            'padding': '12px',
             'shape': 'round-rectangle',
-            'background-color': '#e2e8f0', // slate-200
-            'color': '#1e293b', // slate-800
+            'background-color': '#f8fafc',
+            'color': '#0f172a',
             'border-width': '2px',
-            'border-color': '#94a3b8' // slate-400
+            'border-color': '#94a3b8'
           }
         },
         {
           selector: 'node[status="added"]',
-          style: { 'background-color': '#dcfce7', 'border-color': '#22c55e' } // green
+          style: { 'background-color': '#ecfdf5', 'border-color': '#10b981' } // emerald
         },
         {
           selector: 'node[status="modified"]',
-          style: { 'background-color': '#fef9c3', 'border-color': '#eab308' } // yellow
+          style: { 'background-color': '#fefce8', 'border-color': '#f59e0b' } // amber solid
         },
         {
           selector: 'node[status="breaking"]',
-          style: { 'background-color': '#fee2e2', 'border-color': '#ef4444' } // red
+          style: { 'background-color': '#fef2f2', 'border-color': '#ef4444', 'border-width': '3px' } // red
+        },
+        {
+          selector: 'node[status="impacted"]',
+          style: { 'background-color': '#fffbeb', 'border-color': '#d97706', 'border-style': 'dashed', 'border-width': '2px' } // amber dashed
+        },
+        {
+          selector: 'node[status="unchanged"]',
+          style: { 'background-color': '#f1f5f9', 'border-color': '#cbd5e1', 'color': '#64748b' } // dimmed slate
         },
         {
           selector: 'edge',
@@ -64,17 +73,22 @@ export const BoundaryGraph = {
       this.pushEvent("select_node", { id: node.id() });
     });
 
-    // Handle LiveView pushing updated graph data
-    this.handleEvent("update_graph", (data) => {
-      this.cy.json({ elements: data.elements });
-      this.cy.layout({ name: 'dagre', rankDir: 'LR' }).run();
-    });
+    const updateElements = (data) => {
+      if (data && data.elements) {
+        this.cy.json({ elements: data.elements });
+        this.cy.layout({ name: 'dagre', rankDir: 'LR' }).run();
+      }
+    };
+
+    this.handleEvent("update_graph", updateElements);
+    this.handleEvent("graph_updated", updateElements);
   },
 
   updated() {
-    // If the data attribute updates via normal DOM diffing
-    this.cy.json({ elements: JSON.parse(this.el.dataset.elements) });
-    this.cy.layout({ name: 'dagre', rankDir: 'LR' }).run();
+    if (this.el.dataset.elements) {
+      this.cy.json({ elements: JSON.parse(this.el.dataset.elements) });
+      this.cy.layout({ name: 'dagre', rankDir: 'LR' }).run();
+    }
   },
 
   destroyed() {

@@ -28,7 +28,15 @@ defmodule BoundaryVisualizerWeb.Router do
     # Authenticated LiveViews
     live_session :authenticated,
       on_mount: [{BoundaryVisualizerWeb.AuthHooks, :ensure_authenticated}] do
+      live "/settings/integrations", SettingsLive.Integrations, :index
       live "/repo/:owner/:name/pr/:pr", ReviewLive, :show
+    end
+
+    # Admin Only LiveViews
+    live_session :admin,
+      on_mount: [{BoundaryVisualizerWeb.AuthHooks, :ensure_admin}] do
+      live "/repositories", RepositoryLive.Index, :index
+      live "/settings/users", SettingsLive.Users, :index
     end
   end
 

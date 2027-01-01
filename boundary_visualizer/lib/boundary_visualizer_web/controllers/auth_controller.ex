@@ -61,7 +61,7 @@ defmodule BoundaryVisualizerWeb.AuthController do
     headers = [
       {"Authorization", "Bearer #{token}"},
       {"Accept", "application/vnd.github.v3+json"},
-      {"X-GitHub-Api-Version", "2022-11-28"}
+      {"X-GitHub-Api-Version", "2026-03-10"}
     ]
 
     case Req.get(url, headers: headers) do
@@ -74,16 +74,27 @@ defmodule BoundaryVisualizerWeb.AuthController do
   end
 
   defp upsert_user(auth) do
+    login = auth.info.nickname || "user_#{auth.uid}"
+    email = auth.info.email || "#{login}@users.noreply.github.com"
+
     user_info = %{
       github_id: to_string(auth.uid),
-      login: auth.info.nickname,
-      name: auth.info.name || auth.info.nickname,
-      email: auth.info.email,
-      avatar_url: auth.info.image
+      login: login,
+      name: auth.info.name || login,
+      email: email,
+      avatar_url: auth.info.image || ""
     }
 
     case Accounts.get_user_by_github_id(user_info.github_id) do
       nil ->
+        # If this is the very first user in the system, promote them to admin
+        user_info =
+          if Accounts.count_users() == 0 do
+            Map.put(user_info, :is_admin, true)
+          else
+            user_info
+          end
+
         Accounts.create_user(user_info)
 
       user ->

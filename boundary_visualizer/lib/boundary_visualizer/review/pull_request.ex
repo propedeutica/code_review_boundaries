@@ -12,13 +12,17 @@ defmodule BoundaryVisualizer.Review.PullRequest do
     field :github_updated_at, :utc_datetime
     field :review_requested_at, :utc_datetime
     field :review_status, :string
-    field :requested_reviewers, {:array, :string}
-    field :assignees, {:array, :string}
-    field :labels, {:array, :string}
-    field :linked_issues, {:array, :map}
-    field :open_bugs_count, :integer
-    field :review_focus_items, {:array, :map}
+    field :requested_reviewers, {:array, :string}, default: []
+    field :assignees, {:array, :string}, default: []
+    field :labels, {:array, :string}, default: []
+    field :linked_issues, {:array, :map}, default: []
+    field :open_bugs_count, :integer, default: 0
+    field :review_focus_items, {:array, :map}, default: []
     field :repository_id, :id
+
+    field :waiting_for_review_duration, :integer, virtual: true
+    field :waiting_for_review_formatted, :string, virtual: true
+    field :review_urgency, :string, virtual: true
 
     timestamps(type: :utc_datetime)
   end
@@ -41,24 +45,18 @@ defmodule BoundaryVisualizer.Review.PullRequest do
       :labels,
       :linked_issues,
       :open_bugs_count,
-      :review_focus_items
+      :review_focus_items,
+      :repository_id
     ])
     |> validate_required([
       :number,
       :title,
       :state,
-      :draft,
       :author,
       :opened_at,
-      :github_updated_at,
-      :review_requested_at,
-      :review_status,
-      :requested_reviewers,
-      :assignees,
-      :labels,
-      :linked_issues,
-      :open_bugs_count,
-      :review_focus_items
+      :github_updated_at
     ])
+    |> foreign_key_constraint(:repository_id)
+    |> unique_constraint([:repository_id, :number])
   end
 end
