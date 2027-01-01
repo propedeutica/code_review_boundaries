@@ -81,6 +81,21 @@ TRACKED_REPOS=trento-web,trento-agent,contracts
 GITHUB_WEBHOOK_SECRET=super_secret_hmac_string
 
 # === Bugzilla Configuration ===
-BUGZILLA_API_URL=https://bugzilla.suse.com/rest
-BUGZILLA_API_KEY=bugzilla_api_key_string
+BUGZILLA_INSTANCE_URL=https://bugzilla.suse.com/rest
+
+---
+
+## 4. Running with Docker & Reusing an Existing Database
+
+### 4.1 Running with Docker Compose (Bundled Database)
+```bash
+docker compose up -d --build
 ```
+
+### 4.2 Reusing an Existing Database
+Point `DATABASE_URL` to your existing PostgreSQL instance. The container automatically executes `bin/boundary_visualizer eval "BoundaryVisualizer.ReleaseTasks.migrate()"` on boot to ensure required schema tables are present without modifying any other data.
+
+- **Host PostgreSQL:** Set `DATABASE_URL="ecto://user:pass@host.docker.internal:5432/your_db"` and run with `--add-host=host.docker.internal:host-gateway`.
+- **Existing Container:** Connect `web` to your database container's Docker network and set `DATABASE_URL="ecto://user:pass@<container_name>:5432/your_db"`.
+- **Remote / RDS Database:** Set `DATABASE_URL="ecto://user:pass@<remote_host>:5432/your_db?ssl=true"`.
+

@@ -40,6 +40,12 @@ defmodule BoundaryVisualizerWeb.Router do
     end
   end
 
+  scope "/api", BoundaryVisualizerWeb do
+    pipe_through :api
+
+    get "/health", HealthController, :check
+  end
+
   scope "/webhooks", BoundaryVisualizerWeb do
     post "/github", WebhookController, :github
   end

@@ -85,6 +85,19 @@ if config_env() == :prod do
     ],
     secret_key_base: secret_key_base
 
+  cert_path = System.get_env("SSL_CERT_PATH")
+  key_path = System.get_env("SSL_KEY_PATH")
+
+  if cert_path && key_path do
+    config :boundary_visualizer, BoundaryVisualizerWeb.Endpoint,
+      https: [
+        port: String.to_integer(System.get_env("HTTPS_PORT", "443")),
+        cipher_suite: :strong,
+        keyfile: key_path,
+        certfile: cert_path
+      ]
+  end
+
   # ## SSL Support
   #
   # To get SSL working, you will need to add the `https` key
