@@ -1,0 +1,48 @@
+version: "3.8"
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: boundary_visualizer_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
+      POSTGRES_DB: boundary_visualizer_prod
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d boundary_visualizer_prod"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build:
+      context: ./boundary_visualizer
+      dockerfile: Dockerfile
+    container_name: boundary_visualizer_web
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "4000:4000"
+    environment:
+      MIX_ENV: prod
+      PHX_SERVER: "true"
+      PHX_HOST: "localhost"
+      PORT: 4000
+      DATABASE_URL: "ecto://postgres:postgrespassword@db:5432/boundary_visualizer_prod"
+      SECRET_KEY_BASE: "${SECRET_KEY_BASE:-A_LONG_RANDOM_SECRET_KEY_BASE_AT_LEAST_64_BYTES_LONG_FOR_TESTING_PURPOSES_ONLY_REPLACE_IN_PROD}"
+      GITHUB_CLIENT_ID: "${GITHUB_CLIENT_ID:-}"
+      GITHUB_CLIENT_SECRET: "${GITHUB_CLIENT_SECRET:-}"
+      GITHUB_ALLOWED_ORG: "${GITHUB_ALLOWED_ORG:-}"
+      GITHUB_TOKEN: "${GITHUB_TOKEN:-}"
+      GITHUB_WEBHOOK_SECRET: "${GITHUB_WEBHOOK_SECRET:-}"
+      BUGZILLA_INSTANCE_URL: "${BUGZILLA_INSTANCE_URL:-https://bugzilla.suse.com/rest}"
+
+volumes:
+  postgres_data:
